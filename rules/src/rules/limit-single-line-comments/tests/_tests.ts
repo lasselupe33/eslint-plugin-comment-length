@@ -10,6 +10,7 @@ const ruleTester = new RuleTester();
 
 ruleTester.run("limit-single-line-comments", limitSingleLineCommentsRule, {
   valid: [
+    '/// <reference path="./some-long-directory-name/another-long-directory-name/globals.d.ts" />',
     getCode(__dirname, "valid.basic", defaultOptions),
     getCode(__dirname, "valid.backticks", defaultOptions),
     getCode(__dirname, "valid.semantic", defaultOptions),

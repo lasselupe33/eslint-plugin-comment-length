@@ -56,6 +56,19 @@ ruleTester.run("limit-multi-line-comments", limitMultiLineCommentsRule, {
     ] as const),
   ],
   invalid: [
+    {
+      options: defaultOptions,
+      code: `/*
+Copyright (c) Example Authors. Licensed under the MIT license, see the LICENSE file for details.
+*/
+console.log("ok");`,
+      output: `/*
+ * Copyright (c) Example Authors. Licensed under the MIT license, see the
+ * LICENSE file for details.
+*/
+console.log("ok");`,
+      errors: [{ messageId: MessageIds.EXCEEDS_MAX_LENGTH }],
+    },
     getCode(
       __dirname,
       "invalid.basic-overflow",
