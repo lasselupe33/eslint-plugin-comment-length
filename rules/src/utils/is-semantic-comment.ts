@@ -4,6 +4,13 @@ export function isSemanticComment(
   comment: TSESTree.BlockComment | TSESTree.LineComment,
   semanticComments?: string[],
 ): boolean {
+  if (
+    comment.type === "Line" &&
+    /^\/\s*<(?:reference|amd-module|amd-dependency)\b/.test(comment.value)
+  ) {
+    return true;
+  }
+
   const includesCustomSemanticComment =
     semanticComments?.some((semanticComment) =>
       comment.value.includes(semanticComment),
