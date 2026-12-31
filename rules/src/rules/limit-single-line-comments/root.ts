@@ -95,22 +95,34 @@ export function limitSingleLineComments(
       },
     };
 
+    const blockLines = comments.slice(
+      currentBlock.startIndex,
+      currentBlock.endIndex + 1,
+    );
+    // Reflowing consecutive indented examples can join separate commands.
+    const indented = /^(?:[ \t]{2,}|\t)\S/;
+    const hasIndentedExample = blockLines.some(
+      (line, index) =>
+        index > 0 &&
+        indented.test(line.value) &&
+        indented.test(blockLines[index - 1]?.value ?? ""),
+    );
+
     // In case any lines in our current block overflows, then we need to warn
     // that overflow has been detected
-    if (
-      comments
-        .slice(currentBlock.startIndex, currentBlock.endIndex + 1)
-        .some((line) => isLineOverflowing(line.value, context))
-    ) {
+    if (blockLines.some((line) => isLineOverflowing(line.value, context))) {
       ruleContext.report({
         loc: fixableComment.loc,
         messageId: MessageIds.EXCEEDS_MAX_LENGTH,
         data: {
           maxLength: context.maxLength,
         },
-        fix: (fixer) => fixOverflow(fixer, fixableComment, context),
+        fix: hasIndentedExample
+          ? undefined
+          : (fixer) => fixOverflow(fixer, fixableComment, context),
       });
     } else if (
+      !hasIndentedExample &&
       context.mode === "compact" &&
       canBlockBeCompated(comments, currentBlock, context)
     ) {
