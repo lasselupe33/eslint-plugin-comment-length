@@ -43,6 +43,20 @@ ruleTester.run("limit-single-line-comments", limitSingleLineCommentsRule, {
     ] as const),
   ],
   invalid: [
+    {
+      name: "report overflow without reflowing indented examples",
+      code: [
+        "// Usage:",
+        "//",
+        "//   node scripts/verify.js data.json",
+        "//   node scripts/verify.js data.json --details=first",
+      ].join("\n"),
+      options: [
+        { ...defaultOptions[0], maxLength: 40, mode: "compact-on-overflow" },
+      ],
+      errors: [{ messageId: MessageIds.EXCEEDS_MAX_LENGTH }],
+      output: null,
+    },
     getCode(
       __dirname,
       "invalid.basic-overflow",
